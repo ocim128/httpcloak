@@ -12,6 +12,8 @@ const SessionStateVersion = 2
 type SessionState struct {
 	Version         int                                  `json:"version"`
 	Preset          string                               `json:"preset"`
+	ForceHTTP1      bool                                 `json:"force_http1,omitempty"`
+	ForceHTTP2      bool                                 `json:"force_http2,omitempty"`
 	ForceHTTP3      bool                                 `json:"force_http3"`
 	ECHConfigDomain string                               `json:"ech_config_domain,omitempty"`
 	CreatedAt       time.Time                            `json:"created_at"`

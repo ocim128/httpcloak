@@ -92,7 +92,11 @@ func NewSession(id string, config *protocol.SessionConfig) *Session {
 	t = transport.NewTransportWithConfig(presetName, proxy, transportConfig)
 
 	// Set protocol preference
-	if config.ForceHTTP3 {
+	if config.ForceHTTP1 {
+		t.SetProtocol(transport.ProtocolHTTP1)
+	} else if config.ForceHTTP2 {
+		t.SetProtocol(transport.ProtocolHTTP2)
+	} else if config.ForceHTTP3 {
 		t.SetProtocol(transport.ProtocolHTTP3)
 	} else if config.DisableHTTP3 {
 		t.SetProtocol(transport.ProtocolHTTP2)
@@ -953,10 +957,14 @@ func (s *Session) Marshal() ([]byte, error) {
 	// Export cookies
 	cookies := s.exportCookies()
 
-	// Check if HTTP/3 is forced
+	// Check protocol preference
+	forceHTTP1 := false
+	forceHTTP2 := false
 	forceHTTP3 := false
 	echConfigDomain := ""
 	if s.Config != nil {
+		forceHTTP1 = s.Config.ForceHTTP1
+		forceHTTP2 = s.Config.ForceHTTP2
 		forceHTTP3 = s.Config.ForceHTTP3
 		echConfigDomain = s.Config.ECHConfigDomain
 	}
@@ -969,6 +977,8 @@ func (s *Session) Marshal() ([]byte, error) {
 	state := &SessionState{
 		Version:         SessionStateVersion,
 		Preset:          presetName,
+		ForceHTTP1:      forceHTTP1,
+		ForceHTTP2:      forceHTTP2,
 		ForceHTTP3:      forceHTTP3,
 		ECHConfigDomain: echConfigDomain,
 		CreatedAt:       s.CreatedAt,
@@ -1022,6 +1032,8 @@ func UnmarshalSession(data []byte) (*Session, error) {
 	// Create session with preset, HTTP version preference, and ECH config
 	config := &protocol.SessionConfig{
 		Preset:          state.Preset,
+		ForceHTTP1:      state.ForceHTTP1,
+		ForceHTTP2:      state.ForceHTTP2,
 		ForceHTTP3:      state.ForceHTTP3,
 		ECHConfigDomain: state.ECHConfigDomain,
 	}

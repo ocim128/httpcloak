@@ -459,6 +459,8 @@ func NewSession(preset string, opts ...SessionOption) *Session {
 	}
 
 	// Protocol forcing
+	sessionCfg.ForceHTTP1 = cfg.forceHTTP1
+	sessionCfg.ForceHTTP2 = cfg.forceHTTP2
 	if cfg.forceHTTP1 || cfg.forceHTTP2 {
 		sessionCfg.DisableHTTP3 = true
 	}
